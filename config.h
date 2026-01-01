@@ -6,7 +6,6 @@
 #include <LiquidCrystal_I2C.h>
 #include <SPI.h>
 #include <MD_MAX72xx.h>
-#include "notes.h"
 
 // PINS
 #define BUZZER_PIN 17
@@ -21,12 +20,16 @@
 #define JOYSTICK_Y_PIN 35
 #define JOYSTICK_SWITCH_PIN 19
 
-// MATRICES
+// MATRIX
 #define NUM_OF_MODULES 4
 #define HARDWARE_TYPE MD_MAX72XX::FC16_HW
 #define COLS COL_SIZE
 #define ROWS ROW_SIZE * NUM_OF_MODULES
 
+// LCD
+#define LCD_ADDRESS 0x27
+
+// JOYSTICK
 #define JOYSTICK_LOWER_THRESHOLD 1000
 #define JOYSTICK_UPPER_THRESHOLD 3000
 
