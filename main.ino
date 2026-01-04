@@ -1,7 +1,7 @@
 #include "HardwareController.h"
 
 void setup() {
-  HardwareContoller* instance = new HardwareContoller();
+  HardwareController* instance = new HardwareController();
   instance->setup();
   instance->run();
   delete instance;

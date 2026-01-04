@@ -1,31 +1,61 @@
 #ifndef HARDWARECONTROLLER_H
 #define HARDWARECONTROLLER_H
 
+#include <cstdint>
+
 #include "config.h"
 #include "Tetris.h"
 
-class HardwareContoller {
-  public:
-    HardwareContoller();
-    void setup();
-    void run();
+enum ControllerState {
+  MENU = 0,
+  PRE_GAME,
+  GAME
+};
 
-  private:
-    MD_MAX72XX matrix;
-    LiquidCrystal_I2C lcd;
-    int joystickX;
-    int joystickY;
+enum Game {
+  NO_GAME = 0,
+  TETRIS,
+  STACKER
+};
 
-    Tetris game;
-    bool isRunning;
+class HardwareController {
+public:
+  HardwareController();
+  void setup();
+  void run();
 
-    static void staticEventHandler(void* context, TetrisEvent event, int data);
-    void handleEvent(TetrisEvent event, int data);
-    void initHardware();
-    void updateInputs();
-    void draw();
-    void playTones(int frequencies[], int durations[]);
-    void playTone(int frequency, int duration);
+private:
+  MD_MAX72XX matrix;
+  LiquidCrystal_I2C lcd;
+  int joystickX;
+  int joystickY;
+
+  ControllerState state = MENU;
+  Game selectedGame = NO_GAME;
+
+  Tetris game;
+  bool isRunning;
+  bool fastUpdate;
+  unsigned long lastScrollTime = 0;
+  int scrollPos = 0;
+  String longMessage;
+
+  static void staticEventHandler(void* context, TetrisEvent event, uint8_t data);
+  void handleEvent(TetrisEvent event, uint8_t data);
+  void initHardware();
+  void updateInputs();
+  void lightPixel(uint8_t x, uint8_t y);
+  void render();
+  void drawBoard();
+  void drawPiece();
+  void playTone(int frequency, int duration);
+  void displayStaticImage(int moduleNo, const uint8_t bitmap[8]);
+  void displayGameOver();
+  int getGameSpeed();
+  void updateScrollingText();
+  void handleMenu();
+  void handlePregame();
+  void playTetris();
 };
 
 #endif
