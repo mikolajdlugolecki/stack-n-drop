@@ -18,11 +18,30 @@ void Tetris::tick() {
   if (!isRunning)
     return;
 
+  int cleared;
   if (!checkCollision(piece.x, piece.y - 1))
     piece.y--;
   else {
     lockPiece();
-    updateLines();
+    cleared = updateLines();
+    if (cleared > 0) {
+      switch (cleared) {
+        case 1:
+          notify(ONE_LINE_CLEARED);
+          break;
+        case 2:
+          notify(TWO_LINES_CLEARED);
+          break;
+        case 3:
+          notify(THREE_LINES_CLEARED);
+          break;
+        case 4:
+          notify(FOUR_LINES_CLEARED);
+          break;
+      }
+    } else {
+      notify(PIECE_LOCKED);
+    }
     spawnRandomPiece();
 
     if (checkCollision(piece.x, piece.y)) {
@@ -139,7 +158,7 @@ void Tetris::rotatePiece() {
     notify(BOARD_UPDATED);
 }
 
-void Tetris::updateLines() {
+int Tetris::updateLines() {
   uint32_t linesInThisTick = 0;
   for (int y = 0; y < boardHeight; y++) {
     bool isFull = true;
@@ -169,6 +188,7 @@ void Tetris::updateLines() {
       notify(SCORE_UPDATED);
     }
   }
+  return linesInThisTick;
 }
 
 void Tetris::spawnRandomPiece() {
@@ -177,6 +197,7 @@ void Tetris::spawnRandomPiece() {
   piece.shape = static_cast<Shape>(randomPiece(rng));
   piece.rotation = static_cast<Rotation>(randomRotation(rng));
   notify(BOARD_UPDATED);
+  notify(PIECE_SPAWNED);
 }
 
 uint32_t Tetris::getScore() {
@@ -187,7 +208,7 @@ uint32_t Tetris::getLevel() {
   return level;
 }
 
-void Tetris::reset(){
+void Tetris::reset() {
   clearBoard();
   score = 0;
   level = 1;

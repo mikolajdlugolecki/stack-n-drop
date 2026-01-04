@@ -1,24 +1,22 @@
 #ifndef SOUND_H
 #define SOUND_H
 
-#define C4 262
-#define D4 294
-#define E4 330
-#define F4 349
-#define G4 392
+#define C4  262
+#define D4  294
+#define E4  330
+#define F4  349
+#define G4  392
+#define A4  440
+#define B4  494
 
-int melody[] = {
-  G4, E4, E4, F4, D4, D4, C4, E4, G4,
-  // G4, E4, E4, F4, D4, D4, C4, E4, C4,
-  // C4, E4, E4, F4, D4, D4, C4, E4, G4,
-  // G4, E4, E4, F4, D4, D4, C4, E4, C4
-};
+#define C5  523
+#define D5  587
+#define E5  659
+#define F5  698
+#define G5  784
+#define A5  880
+#define B5  988
 
-int duration[] = {
-  500, 500, 500, 500, 500, 500, 250, 250, 1000,
-  // 500, 500, 500, 500, 500, 500, 250, 250, 1000,
-  // 500, 500, 500, 500, 500, 500, 250, 250, 1000,
-  // 500, 500, 500, 500, 500, 500, 250, 250, 1000
-};
+#define C6 1047
 
 #endif

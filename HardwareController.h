@@ -1,6 +1,7 @@
 #ifndef HARDWARECONTROLLER_H
 #define HARDWARECONTROLLER_H
 
+#include <Preferences.h>
 #include <cstdint>
 
 #include "config.h"
@@ -32,6 +33,8 @@ private:
 
   ControllerState state = MENU;
   Game selectedGame = NO_GAME;
+  Preferences prefs;
+  uint32_t highScore;
 
   Tetris game;
   bool isRunning;
@@ -56,6 +59,7 @@ private:
   void handleMenu();
   void handlePregame();
   void playTetris();
+  bool newHighScore();
 };
 
 #endif

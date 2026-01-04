@@ -9,9 +9,13 @@
 enum TetrisEvent {
   GAME_OVER,
   BOARD_UPDATED,
-  PIECE_UPDATED,
+  PIECE_LOCKED,
+  PIECE_SPAWNED,
   SCORE_UPDATED,
-  LINE_CLEARED
+  ONE_LINE_CLEARED,
+  TWO_LINES_CLEARED,
+  THREE_LINES_CLEARED,
+  FOUR_LINES_CLEARED
 };
 
 struct Piece {
@@ -63,7 +67,7 @@ private:
   void clearBoard();
   bool checkCollision(int testX, int testY);
   void lockPiece();
-  void updateLines();
+  int updateLines();
   void spawnRandomPiece();
 };
 

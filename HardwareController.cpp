@@ -11,6 +11,8 @@ HardwareController::HardwareController()
     lcd(LCD_ADDRESS, 16, 2),
     isRunning(true) {
   initHardware();
+  prefs.begin("tetris-game", false);
+  highScore = prefs.getUInt("highscore", 0);
 }
 
 void HardwareController::setup() {
@@ -52,13 +54,45 @@ void HardwareController::handleEvent(TetrisEvent event, uint8_t data) {
       lcd.print(game.getLevel());
       playTone(C4, 200);
       break;
+    case PIECE_LOCKED:
+      playTone(F4, 70);
+      break;
+    case PIECE_SPAWNED:
+      playTone(D5, 20);
+      break;
+    case ONE_LINE_CLEARED:
+      playTone(C5, 50);
+      playTone(E5, 80);
+      break;
+    case TWO_LINES_CLEARED:
+      playTone(C5, 40);
+      playTone(E5, 40);
+      playTone(G5, 120);
+      break;
+    case THREE_LINES_CLEARED:
+      playTone(C5, 40);
+      playTone(E5, 40);
+      playTone(G5, 40);
+      playTone(C6, 160);
+      break;
+    case FOUR_LINES_CLEARED:
+      playTone(G4, 60);
+      playTone(C5, 60);
+      playTone(E5, 60);
+      playTone(G5, 200);
+      break;
     case GAME_OVER:
+      if (newHighScore())
+        return;
       lcd.clear();
       lcd.setCursor(2, 0);
       lcd.print("GAME OVER!!!");
       lcd.setCursor(0, 1);
       lcd.print(String("Your score: ") + game.getScore());
-      playTone(C4, 200);
+      playTone(C5, 150);
+      playTone(A4, 150);
+      playTone(F4, 150);
+      playTone(C4, 300);
       displayGameOver();
       break;
   }
@@ -101,14 +135,17 @@ void HardwareController::updateInputs() {
 
   if (joystickY < JOYSTICK_LOWER_THRESHOLD) {
     game.rotatePiece();
+    playTone(E5, 35);
     inputChanged = true;
   }
   if (joystickX < JOYSTICK_LOWER_THRESHOLD) {
     game.moveRight();
+    playTone(C5, 25);
     inputChanged = true;
   }
   if (joystickX > JOYSTICK_UPPER_THRESHOLD) {
     game.moveLeft();
+    playTone(C5, 25);
     inputChanged = true;
   }
 
@@ -231,11 +268,13 @@ void HardwareController::handleMenu() {
     if (digitalRead(BUTTON_1_PIN) == HIGH) {
       selectedGame = TETRIS;
       state = PRE_GAME;
+      playTone(G4, 200);
       delay(200);
     }
     if (digitalRead(BUTTON_2_PIN) == HIGH) {
       selectedGame = STACKER;
       state = PRE_GAME;
+      playTone(G4, 200);
       delay(200);
     }
     delay(10);
@@ -252,15 +291,18 @@ void HardwareController::handlePregame() {
     lcd.print("Stacker");
 
   lcd.setCursor(0, 1);
-  longMessage = "  1. Start  2. Back  Highest Score: XXX  ";
+  longMessage = String("  1. Start  2. Back  Highest Score: ") + highScore + String("  ");
   while (state == PRE_GAME) {
     updateScrollingText();
     if (digitalRead(BUTTON_1_PIN) == HIGH) {
       state = GAME;
+      playTone(G4, 200);
+
       delay(200);
     }
     if (digitalRead(BUTTON_2_PIN) == HIGH) {
       state = MENU;
+      playTone(G4, 200);
       delay(200);
     }
     delay(10);
@@ -280,6 +322,8 @@ void HardwareController::playTetris() {
     int currentInterval = fastUpdate ? 20 : baseSpeed;
 
     if (millis() - lastTick > currentInterval) {
+      if (currentInterval == 20)
+        playTone(A4, 15);
       game.tick();
       lastTick = millis();
     }
@@ -287,4 +331,26 @@ void HardwareController::playTetris() {
     delay(1);
   }
   state = PRE_GAME;
+}
+
+bool HardwareController::newHighScore() {
+  uint32_t currentScore = game.getScore();
+  if (currentScore > highScore) {
+    highScore = currentScore;
+    prefs.putUInt("highscore", highScore);
+    lcd.clear();
+    lcd.setCursor(2, 0);
+    lcd.print("NEW RECORD!!");
+    lcd.setCursor(0, 1);
+    lcd.print("Your score: " + String(highScore));
+    playTone(E5, 100);
+    delay(100);
+    playTone(G5, 100);
+    delay(100);
+    playTone(C6, 300);
+    delay(2000);
+    displayGameOver();
+    return true;
+  }
+  return false;
 }
