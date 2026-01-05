@@ -109,11 +109,7 @@ bool Stacker::getCell(uint8_t x, uint8_t y) {
   return false;
 }
 
-uint32_t Stacker::getScore() {
-  return currentRow;
-}
-
-uint8_t Stacker::getLevel() {
+uint32_t Stacker::getHeight() {
   return currentRow;
 }
 

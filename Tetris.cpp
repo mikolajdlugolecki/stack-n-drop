@@ -27,45 +27,45 @@ void Tetris::tick() {
     if (cleared > 0) {
       switch (cleared) {
         case 1:
-          notify(ONE_LINE_CLEARED);
+          notify(Event::ONE_LINE_CLEARED);
           break;
         case 2:
-          notify(TWO_LINES_CLEARED);
+          notify(Event::TWO_LINES_CLEARED);
           break;
         case 3:
-          notify(THREE_LINES_CLEARED);
+          notify(Event::THREE_LINES_CLEARED);
           break;
         case 4:
-          notify(FOUR_LINES_CLEARED);
+          notify(Event::FOUR_LINES_CLEARED);
           break;
       }
     } else {
-      notify(PIECE_LOCKED);
+      notify(Event::PIECE_LOCKED);
     }
     spawnRandomPiece();
 
     if (checkCollision(piece.x, piece.y)) {
       isRunning = false;
-      notify(GAME_OVER);
+      notify(Event::GAME_OVER);
       return;
     }
-    notify(BOARD_UPDATED);
+    notify(Event::BOARD_UPDATED);
   }
 
-  notify(BOARD_UPDATED);
+  notify(Event::BOARD_UPDATED);
 }
 
 void Tetris::moveLeft() {
   if (!checkCollision(piece.x - 1, piece.y)) {
     piece.x--;
-    notify(BOARD_UPDATED);
+    notify(Event::BOARD_UPDATED);
   }
 }
 
 void Tetris::moveRight() {
   if (!checkCollision(piece.x + 1, piece.y)) {
     piece.x++;
-    notify(BOARD_UPDATED);
+    notify(Event::BOARD_UPDATED);
   }
 }
 
@@ -80,7 +80,7 @@ bool Tetris::getCell(uint8_t x, uint8_t y) {
   return 0;
 }
 
-void Tetris::notify(TetrisEvent event, uint8_t data) {
+void Tetris::notify(Event event, uint8_t data) {
   if (eventHandler != nullptr)
     eventHandler(eventContext, event, data);
 }
@@ -145,7 +145,7 @@ void Tetris::lockPiece() {
         board[boardY][boardX] = 1;
     }
   }
-  notify(BOARD_UPDATED);
+  notify(Event::BOARD_UPDATED);
 }
 
 void Tetris::rotatePiece() {
@@ -155,7 +155,7 @@ void Tetris::rotatePiece() {
   if (checkCollision(piece.x, piece.y))
     piece.rotation = previousRotation;
   else
-    notify(BOARD_UPDATED);
+    notify(Event::BOARD_UPDATED);
 }
 
 int Tetris::updateLines() {
@@ -185,7 +185,7 @@ int Tetris::updateLines() {
         score += points[linesInThisTick];
         level = (linesCleared / 3) + 1;
       }
-      notify(SCORE_UPDATED);
+      notify(Event::SCORE_UPDATED);
     }
   }
   return linesInThisTick;
@@ -196,8 +196,8 @@ void Tetris::spawnRandomPiece() {
   piece.y = boardHeight - 4;
   piece.shape = static_cast<Shape>(randomPiece(rng));
   piece.rotation = static_cast<Rotation>(randomRotation(rng));
-  notify(BOARD_UPDATED);
-  notify(PIECE_SPAWNED);
+  notify(Event::BOARD_UPDATED);
+  notify(Event::PIECE_SPAWNED);
 }
 
 uint32_t Tetris::getScore() {
@@ -214,4 +214,5 @@ void Tetris::reset() {
   level = 1;
   linesCleared = 0;
   isRunning = true;
+  spawnRandomPiece();
 }

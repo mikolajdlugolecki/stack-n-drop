@@ -14,8 +14,7 @@ public:
   void tick();
   bool confirm();
   bool getCell(uint8_t x, uint8_t y);
-  uint32_t getScore();
-  uint8_t getLevel();
+  uint32_t getHeight();
 
   enum class Event {
     BOARD_UPDATED,
